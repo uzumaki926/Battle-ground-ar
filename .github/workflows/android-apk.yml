@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Battle Ground AR APK
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build-debug-apk:
-    name: Build installable debug APK
+    name: Build installable Battle Ground AR debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -58,7 +58,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v7
         with:
-          name: riftline-android11plus-debug
+          name: battle-ground-ar-android11plus-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

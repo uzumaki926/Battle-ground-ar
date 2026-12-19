@@ -1,4 +1,4 @@
-package com.riftline.roomtag;
+package com.battlegroundar.mobile;
 
 import android.os.Bundle;
 import androidx.core.splashscreen.SplashScreen;

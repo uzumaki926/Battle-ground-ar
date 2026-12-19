@@ -1,29 +1,32 @@
-# Riftline — Room-scale signal tag
+# Battle Ground AR
 
-An original camera-first room-tag game prototype with its own name, interface, visual language and signal-themed artwork. It does not include Light Wars AR branding, screens, models or other assets.
+A landscape-first camera game prototype with an original local PvE training loop. The launcher/app branding uses the logo image supplied by the project owner. Gameplay and interface remain distinct; Light Wars AR branding, screens, models and assets are not used.
 
-## Current increment: Phase 01
+## Current increment: Phase 02 — Local PvE
 
-- The Android APK opens into a **landscape-locked, immersive game lobby** with a protocol selector, device-check entry point and full-screen camera-preview HUD—not the browser landing page.
-- Android launch uses a custom app icon and splash screen; the loading placeholder and production bundle are packaged locally, so the first screen is designed to work offline.
-- Capacitor Android shell with **minimum Android API 30 (Android 11)**.
-- Device setup requests camera permission only after the player taps the camera check. It also offers a device-motion check and an optional WebXR capability check.
-- Local camera preview with a decorative reticle. It does **not** implement room tracking, target recognition, hit detection, accounts or multiplayer yet.
-- Browser/PWA still has its responsive web home screen, manifest and offline app-shell service worker.
+- Android opens in an immersive, landscape-locked game lobby with a mode selector and a direct training mission entry.
+- The first local mission overlays clearly fictional, stylized drones and a boss on the live camera view. Tap a target or the pulse-fire control to hit it.
+- HUD includes player health, enemy health, medkits, wave/level, timer, score, kill count, and a schematic radar of the on-screen virtual targets.
+- Camera permission is requested only after the player chooses the device check and approves the safe-space prompt. The video stays on-device; the app does not upload or record it.
+- PWA/browser still has a responsive web shell; the Android APK uses the dedicated landscape lobby and camera HUD.
+
+## Important limits
+
+This is an AR-style screen-space prototype, not full world-tracked AR. Virtual drones are game-created overlays; the app does **not** identify real people or objects as enemies, track room surfaces, or make real-world hit claims. The radar is schematic, not a scanned room map. Target recognition, calibrated AR anchors, weapon/loadout progression and multiplayer are not implemented yet. The camera/game flow and landscape layout still need physical Android device testing.
+
+The installable APK is a Capacitor app with a bundled React/WebView screen. It has a native Android shell and game-style controls, but it is not a Unity or fully native 3D game engine.
 
 ## Incremental roadmap
 
-1. **Foundation (current):** original identity, landscape Android shell, game-style lobby, mode selection, safe-space acknowledgement and device preview.
-2. **Local gameplay:** sensor calibration, stable room anchors where supported, original signal targets, local scoring and a non-AR fallback.
-3. **Squad play:** nearby/private room flow, connection handling and fair match rules.
-4. **Progression:** original loadouts, cosmetic customization and saved stats.
-5. **Release QA:** test on physical Android 11+ devices and publish a verified compatibility matrix before a signed store release.
+1. **Phase 01 — Foundation:** original identity, Android shell, safe-space acknowledgement, device preview.
+2. **Phase 02 — Local PvE (current):** virtual drone/boss waves, pulse shots, health, medkits, levels, kill counter and schematic radar.
+3. **Phase 03 — True AR evaluation:** investigate supported AR runtimes, stable room anchors, occlusion and a safe non-AR fallback; keep fictional targets separate from people.
+4. **Phase 04 — Squad play:** private/local multiplayer, connection handling and fair match rules, after local gameplay is validated.
+5. **Phase 05 — Release QA:** physical-device testing, accessibility and safety review, compatibility matrix, then a signed store release if approved.
 
-## Android compatibility approach
+## Android compatibility
 
-The native wrapper is set to `minSdkVersion 30` (Android 11) and `targetSdkVersion 36`. The regular home screen is bundled locally and does not depend on network access. Camera preview uses Android WebView's `getUserMedia`; immersive AR is optional because AR services, WebView versions and sensors vary by device. If immersive AR or motion readings are unavailable, the experience should degrade gracefully rather than block the app. This prototype does not claim true AR on every Android 11 device, and the new landscape launch flow still needs a physical-phone test.
-
-**Implementation note:** the installable APK is a Capacitor app with a bundled React/WebView screen styled and controlled like a landscape game lobby. It is not yet a Unity or fully native 3D game engine.
+The Android wrapper targets API 30 (Android 11) and compiles against API 36. Camera video uses WebView `getUserMedia`; it should be treated as an on-device background for game-created overlays, not a scene-understanding system. AR and motion support vary across phones. No physical handset test is claimed until one is completed.
 
 ## Run the browser prototype
 
@@ -32,7 +35,7 @@ npm ci
 npm run dev
 ```
 
-Camera permission requires HTTPS or a secure local context. For a production web build:
+For a production web build:
 
 ```sh
 npm run build
@@ -48,4 +51,4 @@ npm ci
 npm run android:debug-apk
 ```
 
-The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. It is for testing, not a signed Play Store release. The GitHub Actions workflow also builds this APK on a qualifying push or manual run and uploads it as the artifact `riftline-android11plus-debug`.
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. It is a debug/test build, not a Play Store release. GitHub Actions builds it on a qualifying push or manual run and uploads it as the artifact `battle-ground-ar-android11plus-debug`.

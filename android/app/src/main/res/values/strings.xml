@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Riftline</string>
-    <string name="title_activity_main">Riftline</string>
-    <string name="package_name">com.riftline.roomtag</string>
-    <string name="custom_url_scheme">com.riftline.roomtag</string>
+    <string name="app_name">Battle Ground AR</string>
+    <string name="title_activity_main">Battle Ground AR</string>
+    <string name="package_name">com.battlegroundar.mobile</string>
+    <string name="custom_url_scheme">com.battlegroundar.mobile</string>
 </resources>

@@ -1,6 +1,6 @@
 {
-  "appId": "com.riftline.roomtag",
-  "appName": "Riftline",
+  "appId": "com.battlegroundar.mobile",
+  "appName": "Battle Ground AR",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

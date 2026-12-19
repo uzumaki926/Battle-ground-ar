@@ -33,7 +33,7 @@ a { color: inherit; }
 .topbar, main, .site-footer { position: relative; z-index: 1; width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
 .topbar { height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
-.brand-mark { width: 39px; height: 39px; color: var(--lime); }
+.brand-mark { display: block; width: 39px; height: 39px; border: 1px solid rgba(212,255,90,.3); border-radius: 7px; object-fit: cover; color: var(--lime); }
 .brand-copy { display: grid; gap: 3px; }
 .brand-copy strong { font-size: 14px; letter-spacing: .21em; font-weight: 800; }
 .brand-copy small, .footer-brand small { color: #7f8989; font: 9px var(--mono); letter-spacing: .1em; }

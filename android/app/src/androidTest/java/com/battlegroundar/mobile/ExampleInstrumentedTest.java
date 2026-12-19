@@ -1,4 +1,4 @@
-package com.riftline.roomtag;
+package com.battlegroundar.mobile;
 
 import static org.junit.Assert.*;
 
@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
 
-        assertEquals("com.riftline.roomtag", appContext.getPackageName());
+        assertEquals("com.battlegroundar.mobile", appContext.getPackageName());
     }
 }

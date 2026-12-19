@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import GameField from './GameField.jsx';
 
 const IS_NATIVE_ANDROID = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
@@ -7,42 +8,37 @@ const MODES = [
   {
     id: 'solo',
     number: '01',
-    label: 'SOLO SIGNAL',
-    title: 'Echo hunt',
-    players: '1 PLAYER',
-    description: 'Read the room. Track an incoming signal. Learn the field at your own pace.',
+    label: 'DRONE SWEEP',
+    title: 'Scout sweep',
+    players: 'LOCAL / SOLO',
+    description: 'Clear a wave of scout drones with short-range virtual energy pulses.',
     icon: 'echo',
     accent: 'lime',
   },
   {
     id: 'scramble',
     number: '02',
-    label: 'FREE-FOR-ALL',
-    title: 'Scramble',
-    players: '2–4 PLAYERS',
-    description: 'Every player is on their own. Quick rounds, clean rules, friendly rivalry.',
+    label: 'BOSS ENCOUNTER',
+    title: 'Warden trial',
+    players: 'BOSS / SOLO',
+    description: 'Face the Signal Warden immediately, with two scouts supporting it.',
     icon: 'orbit',
     accent: 'violet',
   },
   {
     id: 'squad',
     number: '03',
-    label: 'SQUAD PLAY',
-    title: 'Side by side',
-    players: 'UP TO 6',
-    description: 'Build two crews and coordinate your tags in one shared space.',
+    label: 'SURVIVAL RUN',
+    title: 'Last signal',
+    players: 'LOCAL / SOLO',
+    description: 'Hold out against larger waves; a boss arrives every third wave.',
     icon: 'squad',
     accent: 'orange',
   },
 ];
 
 function BrandMark() {
-  return (
-    <svg className="brand-mark" viewBox="0 0 42 42" aria-hidden="true">
-      <path d="M8 8h14a8 8 0 0 1 0 16h-4l11 10H18L8 24V8Zm8 8v3h6a1.5 1.5 0 1 0 0-3h-6Z" fill="currentColor" />
-      <path d="M32 5v8M28 9h8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  );
+  return <img className="brand-mark" src="/battle-ground-ar-logo.png" alt="" aria-hidden="true" />;
 }
 
 function ModeIcon({ type }) {
@@ -86,14 +82,14 @@ function NativeLobby({ selectedMode, onSelectMode, chosenMode, onOpenSetup, came
   const cameraLabel = cameraStatus === 'ready' ? 'READY' : cameraStatus === 'checking' ? 'CHECKING' : 'STANDBY';
 
   return (
-    <main className="native-lobby" aria-label="Riftline game lobby">
+    <main className="native-lobby" aria-label="Battle Ground AR game lobby">
       <div className="native-lobby-glow" aria-hidden="true" />
       <header className="native-topbar">
         <div className="native-brand">
           <BrandMark />
-          <span><strong>RIFTLINE</strong><small>FIELD SYSTEMS</small></span>
+          <span><strong>BATTLE GROUND AR</strong><small>FIELD SYSTEMS</small></span>
         </div>
-        <div className="native-build-tag"><i /> ROOM TAG / LOCAL BUILD</div>
+        <div className="native-build-tag"><i /> LOCAL PVE / TRAINING BUILD</div>
         <div className="native-user-state"><span className="native-local-state"><i /> LOCAL MODE</span><span className="native-avatar">R</span></div>
       </header>
 
@@ -108,14 +104,14 @@ function NativeLobby({ selectedMode, onSelectMode, chosenMode, onOpenSetup, came
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
             <small>DEVICE</small>
           </button>
-          <div className="native-rail-bottom"><span>PHASE</span><strong>01</strong></div>
+          <div className="native-rail-bottom"><span>PHASE</span><strong>02</strong></div>
         </nav>
 
         <div className="native-lobby-grid">
           <section className="native-welcome-panel">
             <span className="native-eyebrow"><i /> PRIVATE FIELD / 01</span>
             <h1 className="native-hero-title">READY<br /><em>TO PLAY?</em></h1>
-            <p className="native-hero-copy">Choose a protocol, check your space, then open the local camera preview.</p>
+            <p className="native-hero-copy">Choose a local PvE protocol, confirm your play space and enter the camera-backed training field.</p>
             <button className="native-launch-button" type="button" onClick={onOpenSetup}>
               <span className="native-launch-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z" /><circle cx="12" cy="13" r="3.5" /></svg></span>
               <span className="native-launch-copy"><strong>ENTER THE FIELD</strong><small>CAMERA + DEVICE CHECK</small></span>
@@ -170,12 +166,12 @@ function NativeLobby({ selectedMode, onSelectMode, chosenMode, onOpenSetup, came
               <span className="native-radar-coord native-radar-coord-bottom">Y / 00.00</span>
             </div>
             <div className="native-device-status"><span><i /> CAMERA / {cameraLabel}</span><strong>ANDROID 11+</strong></div>
-            <p className="native-field-note">Camera preview only. Room tracking and hit logic are not active in this build.</p>
+            <p className="native-field-note">Fictional screen-space drones only. Room tracking and multiplayer are not active in this build.</p>
           </aside>
         </div>
       </div>
 
-      <footer className="native-footer"><span>RIFTLINE / BUILD 0.1.0</span><span>SAFE PLAY SPACE REQUIRED</span><span>PHASE 01 / DEVICE SHELL</span></footer>
+      <footer className="native-footer"><span>BATTLE GROUND AR / BUILD 0.2.0</span><span>SAFE PLAY SPACE REQUIRED</span><span>PHASE 02 / LOCAL PVE</span></footer>
     </main>
   );
 }
@@ -310,7 +306,7 @@ function App() {
     } catch (error) {
       setCameraStatus('error');
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-        setCameraError(IS_NATIVE_ANDROID ? 'Camera permission was not granted. Allow Riftline camera access in Android app settings, then retry.' : 'Camera permission was not granted. Allow camera access in your browser settings and try again.');
+        setCameraError(IS_NATIVE_ANDROID ? 'Camera permission was not granted. Allow Battle Ground AR camera access in Android app settings, then retry.' : 'Camera permission was not granted. Allow camera access in your browser settings and try again.');
       } else if (error.name === 'NotFoundError') {
         setCameraError('No available camera was found on this device.');
       } else {
@@ -380,15 +376,15 @@ function App() {
           <div className="ambient ambient-two" aria-hidden="true" />
 
           <header className="topbar">
-            <button className="brand" type="button" aria-label="Riftline home">
+            <button className="brand" type="button" aria-label="Battle Ground AR home">
               <BrandMark />
               <span className="brand-copy">
-                <strong>RIFTLINE</strong>
-                <small>ROOM TAG / FIELD SYSTEMS</small>
+                <strong>BATTLE GROUND AR</strong>
+                <small>LOCAL PVE / FIELD SYSTEMS</small>
               </span>
             </button>
             <div className="topbar-right">
-              <span className="build-pill"><i /> PROTOTYPE 01</span>
+              <span className="build-pill"><i /> LOCAL PVE / BUILD 02</span>
               {installPrompt && (
                 <button className="install-button" type="button" onClick={installApp}>
                   <span aria-hidden="true">＋</span> Install
@@ -403,33 +399,7 @@ function App() {
       )}
 
       {fieldOpen ? (
-        <section className="field-screen" aria-label="Local camera preview">
-          <video ref={videoRef} className="field-camera" autoPlay muted playsInline aria-label="Live camera preview, processed on this device" />
-          <div className="field-vignette" aria-hidden="true" />
-          <div className="field-grid" aria-hidden="true" />
-          <div className="field-hud-top">
-            <button className="hud-close" type="button" onClick={closeField} aria-label="Stop camera preview">×</button>
-            <div>
-              <span className="hud-eyebrow">LOCAL FIELD TEST</span>
-              <strong>{chosenMode.label}</strong>
-            </div>
-            <span className="live-indicator"><i /> LIVE</span>
-          </div>
-          <div className="preview-reticle" aria-hidden="true">
-            <span className="reticle-ring" />
-            <span className="reticle-cross reticle-cross-x" />
-            <span className="reticle-cross reticle-cross-y" />
-            <span className="reticle-center" />
-          </div>
-          <div className="preview-signal" aria-hidden="true"><span /> TEST MARKER / DECORATIVE</div>
-          <div className="field-hud-bottom">
-            <div className="field-note">
-              <span className="signal-dot" /> CAMERA PREVIEW ONLY
-              <small>No room tracking, target recognition or hit logic is implemented in this phase.</small>
-            </div>
-            <button className="stop-preview" type="button" onClick={closeField}>Stop preview <span>×</span></button>
-          </div>
-        </section>
+        <GameField videoRef={videoRef} chosenMode={chosenMode} onExit={closeField} />
       ) : IS_NATIVE_ANDROID ? (
         <NativeLobby
           selectedMode={selectedMode}
@@ -443,9 +413,9 @@ function App() {
           <main>
             <section className="hero-section">
               <div className="hero-copy">
-                <div className="eyebrow"><span className="eyebrow-mark" /> ROOM-SCALE GAMEPLAY <b>/</b> PRIVATE SPACE ONLY</div>
+                <div className="eyebrow"><span className="eyebrow-mark" /> CAMERA GAMEPLAY <b>/</b> VIRTUAL TARGETS ONLY</div>
                 <h1>Turn your room<br />into a <em>new signal.</em></h1>
-                <p className="hero-description">An original camera-first tag game prototype. Pick a protocol, check your phone, and make a safe space feel like a whole new arena.</p>
+                <p className="hero-description">A single-player camera-backed PvE prototype. Choose a protocol, check your phone, then tag fictional drones and a boss in a safe space.</p>
                 <div className="hero-actions">
                   <button className="primary-button" type="button" onClick={openSetup}>
                     Set up your field <ArrowIcon />
@@ -453,19 +423,19 @@ function App() {
                   <a className="text-button" href="#modes">Explore modes <span>↓</span></a>
                 </div>
                 <div className="hero-specs" aria-label="Prototype targets">
-                  <div><strong>01—06</strong><span>PLAYERS</span></div>
+                  <div><strong>01</strong><span>LOCAL PLAYER</span></div>
                   <div><strong>3</strong><span>PROTOCOLS</span></div>
                   <div><strong>11+</strong><span>ANDROID TARGET</span></div>
                 </div>
               </div>
 
-              <div className="hero-art-wrap" aria-label="Abstract room-scanning visual">
+              <div className="hero-art-wrap" aria-label="Decorative tactical-signal visual">
                 <div className="art-corner art-corner-tl" />
                 <div className="art-corner art-corner-tr" />
                 <div className="art-corner art-corner-bl" />
                 <div className="art-corner art-corner-br" />
                 <div className="art-grid" />
-                <div className="art-topline"><span>FIELD MAP / 01</span><span>READY TO CALIBRATE</span></div>
+                <div className="art-topline"><span>TRAINING FIELD / 01</span><span>SCHEMATIC / IDLE</span></div>
                 <div className="scan-plane">
                   <div className="orbit orbit-outer" />
                   <div className="orbit orbit-mid" />
@@ -482,7 +452,7 @@ function App() {
                   <span className="art-coord coord-c">SIGNAL LOCK / IDLE</span>
                 </div>
                 <div className="art-bottomline"><span>LOCAL PREVIEW</span><span>CAMERA + MOTION CHECK</span></div>
-                <div className="art-sticker"><span>R</span><small>ROOM<br />READY</small></div>
+                <div className="art-sticker"><span>B</span><small>SAFE<br />PLAY</small></div>
               </div>
             </section>
 
@@ -518,21 +488,21 @@ function App() {
 
             <section className="principles-section">
               <div className="principles-title">
-                <span className="section-kicker">BUILT FOR REAL ROOMS</span>
+                <span className="section-kicker">MADE FOR SAFE PRACTICE</span>
                 <h2>Big game energy.<br /><em>Small setup.</em></h2>
               </div>
               <div className="principles-list">
                 <article className="principle-item"><span className="principle-number">A /</span><div><h3>Your phone is the kit.</h3><p>No wearable gear or separate blaster in this prototype. Camera preview stays on this device.</p></div><span className="principle-symbol">⌁</span></article>
-                <article className="principle-item"><span className="principle-number">B /</span><div><h3>Hold your ground.</h3><p>Turn to aim; keep the floor clear and stay in a private, well-lit play space.</p></div><span className="principle-symbol">◎</span></article>
+                <article className="principle-item"><span className="principle-number">B /</span><div><h3>Hold your ground.</h3><p>Tap only the virtual drone overlays; keep the floor clear and stay in a private, well-lit play space.</p></div><span className="principle-symbol">◎</span></article>
                 <article className="principle-item"><span className="principle-number">C /</span><div><h3>Start with a device check.</h3><p>Android 11+ is the target. Advanced AR is optional; camera and sensor fallbacks keep the first test broad.</p></div><span className="principle-symbol">↗</span></article>
               </div>
             </section>
           </main>
 
           <footer className="site-footer">
-            <div className="footer-brand"><BrandMark /><span>RIFTLINE <small>FIELD SYSTEMS</small></span></div>
-            <p>Original concept & interface · Phase 01: device shell</p>
-            <span className="footer-build"><i /> BUILD 0.1.0</span>
+            <div className="footer-brand"><BrandMark /><span>BATTLE GROUND AR <small>FIELD SYSTEMS</small></span></div>
+            <p>Original concept & interface · Phase 02: local PvE</p>
+            <span className="footer-build"><i /> BUILD 0.2.0</span>
           </footer>
         </>
       )}
@@ -588,7 +558,7 @@ function App() {
               <div className="check-card ar-check-card">
                 <div className="check-card-head"><span className="step-number">03 / AR LAYER</span><span className={`mini-state ${arSupported ? 'state-ready' : ''}`}>{arSupported ? 'AVAILABLE' : 'OPTIONAL'}</span></div>
                 <h3>Use the widest fallback</h3>
-                <p>{arSupported ? 'This device reports immersive AR support. The current build still uses a camera preview only.' : 'Some Android 11+ phones do not expose WebXR AR. Camera preview remains available; tracking will be designed as a graceful fallback.'}</p>
+                <p>{arSupported ? 'This device reports immersive AR support, but the current mission still uses screen-space virtual drones, not world tracking.' : 'Some Android 11+ phones do not expose WebXR AR. The local camera background and screen-space training targets remain available.'}</p>
                 <div className="compatibility-note"><span>ANDROID TARGET</span><strong>11 AND NEWER</strong></div>
               </div>
             </div>
@@ -600,12 +570,12 @@ function App() {
             </label>
 
             <div className="dialog-footer">
-              <span className="phase-note">PHASE 01 / CAMERA PREVIEW ONLY</span>
+              <span className="phase-note">PHASE 02 / LOCAL TRAINING</span>
               <button className="primary-button" type="button" onClick={startFieldPreview} disabled={!safeSpaceConfirmed || cameraStatus !== 'ready'}>
                 Open local preview <ArrowIcon />
               </button>
             </div>
-            <p className="prototype-disclaimer">No target recognition, hit detection, weapons, accounts, recording or multiplayer are active yet.</p>
+            <p className="prototype-disclaimer">Virtual pulse hits are local only. Real-world target recognition, room tracking, accounts, recording and multiplayer are not active.</p>
           </section>
         </div>
       )}

@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "Riftline — Room-scale signal tag",
-  "short_name": "Riftline",
-  "description": "An original room-scale signal-tag game prototype.",
+  "name": "Battle Ground AR",
+  "short_name": "Battle Ground AR",
+  "description": "A camera-based local drone-combat game prototype.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0d12",
-  "theme_color": "#0a0d12",
+  "background_color": "#080c10",
+  "theme_color": "#080c10",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -21,12 +21,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/riftline-mark.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }
