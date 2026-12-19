@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+
+const IS_NATIVE_ANDROID = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
 const MODES = [
   {
@@ -78,6 +81,105 @@ function ArrowIcon() {
   );
 }
 
+function NativeLobby({ selectedMode, onSelectMode, chosenMode, onOpenSetup, cameraStatus }) {
+  const activeIndex = MODES.findIndex((mode) => mode.id === selectedMode) + 1;
+  const cameraLabel = cameraStatus === 'ready' ? 'READY' : cameraStatus === 'checking' ? 'CHECKING' : 'STANDBY';
+
+  return (
+    <main className="native-lobby" aria-label="Riftline game lobby">
+      <div className="native-lobby-glow" aria-hidden="true" />
+      <header className="native-topbar">
+        <div className="native-brand">
+          <BrandMark />
+          <span><strong>RIFTLINE</strong><small>FIELD SYSTEMS</small></span>
+        </div>
+        <div className="native-build-tag"><i /> ROOM TAG / LOCAL BUILD</div>
+        <div className="native-user-state"><span className="native-local-state"><i /> LOCAL MODE</span><span className="native-avatar">R</span></div>
+      </header>
+
+      <div className="native-lobby-body">
+        <nav className="native-rail" aria-label="Game navigation">
+          <span className="native-rail-kicker">HUB</span>
+          <div className="native-rail-current" aria-current="page">
+            <span className="native-rail-icon"><i /><i /><i /><i /></span>
+            <small>PLAY</small>
+          </div>
+          <button className="native-rail-button" type="button" onClick={onOpenSetup} aria-label="Open device check">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+            <small>DEVICE</small>
+          </button>
+          <div className="native-rail-bottom"><span>PHASE</span><strong>01</strong></div>
+        </nav>
+
+        <div className="native-lobby-grid">
+          <section className="native-welcome-panel">
+            <span className="native-eyebrow"><i /> PRIVATE FIELD / 01</span>
+            <h1 className="native-hero-title">READY<br /><em>TO PLAY?</em></h1>
+            <p className="native-hero-copy">Choose a protocol, check your space, then open the local camera preview.</p>
+            <button className="native-launch-button" type="button" onClick={onOpenSetup}>
+              <span className="native-launch-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z" /><circle cx="12" cy="13" r="3.5" /></svg></span>
+              <span className="native-launch-copy"><strong>ENTER THE FIELD</strong><small>CAMERA + DEVICE CHECK</small></span>
+              <ArrowIcon />
+            </button>
+            <div className="native-quick-stats">
+              <div><strong>03</strong><span>PROTOCOLS</span></div>
+              <div><strong>11+</strong><span>ANDROID</span></div>
+              <div><strong>LOCAL</strong><span>PREVIEW</span></div>
+            </div>
+          </section>
+
+          <section className="native-protocol-panel" aria-labelledby="protocol-title">
+            <div className="native-panel-heading">
+              <div><span className="native-section-label">MATCH SETUP</span><h2 id="protocol-title">Select protocol</h2></div>
+              <span className="native-step-count">0{activeIndex} <i /> 03</span>
+            </div>
+            <div className="native-mode-list" role="group" aria-label="Select a game mode">
+              {MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  className={`native-mode-button accent-${mode.accent} ${selectedMode === mode.id ? 'selected' : ''}`}
+                  type="button"
+                  onClick={() => onSelectMode(mode.id)}
+                  aria-pressed={selectedMode === mode.id}
+                >
+                  <span className="native-mode-number">{mode.number}</span>
+                  <span className="native-mode-icon"><ModeIcon type={mode.icon} /></span>
+                  <span className="native-mode-copy"><small>{mode.label}</small><strong>{mode.title}</strong></span>
+                  <span className="native-mode-players">{mode.players}</span>
+                  <span className="native-mode-check" aria-hidden="true">{selectedMode === mode.id ? '✓' : ''}</span>
+                </button>
+              ))}
+            </div>
+            <div className="native-active-protocol">
+              <div><span>ACTIVE PROTOCOL</span><strong>{chosenMode.title}</strong></div>
+              <p>{chosenMode.description}</p>
+            </div>
+          </section>
+
+          <aside className="native-field-panel" aria-label="Field system status">
+            <div className="native-field-heading"><span>FIELD SCAN</span><span>STANDBY</span></div>
+            <div className="native-radar" aria-hidden="true">
+              <i className="native-radar-ring native-radar-ring-outer" />
+              <i className="native-radar-ring native-radar-ring-mid" />
+              <i className="native-radar-ring native-radar-ring-inner" />
+              <i className="native-radar-axis native-radar-axis-x" />
+              <i className="native-radar-axis native-radar-axis-y" />
+              <i className="native-radar-sweep" />
+              <i className="native-radar-target"><b /></i>
+              <span className="native-radar-coord native-radar-coord-top">X / 00.00</span>
+              <span className="native-radar-coord native-radar-coord-bottom">Y / 00.00</span>
+            </div>
+            <div className="native-device-status"><span><i /> CAMERA / {cameraLabel}</span><strong>ANDROID 11+</strong></div>
+            <p className="native-field-note">Camera preview only. Room tracking and hit logic are not active in this build.</p>
+          </aside>
+        </div>
+      </div>
+
+      <footer className="native-footer"><span>RIFTLINE / BUILD 0.1.0</span><span>SAFE PLAY SPACE REQUIRED</span><span>PHASE 01 / DEVICE SHELL</span></footer>
+    </main>
+  );
+}
+
 function App() {
   const [selectedMode, setSelectedMode] = useState('solo');
   const [setupOpen, setSetupOpen] = useState(false);
@@ -112,7 +214,7 @@ function App() {
     };
     window.addEventListener('beforeinstallprompt', onInstallPrompt);
 
-    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    if (!IS_NATIVE_ANDROID && import.meta.env.PROD && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
@@ -182,12 +284,12 @@ function App() {
     setCameraError('');
     if (!window.isSecureContext) {
       setCameraStatus('error');
-      setCameraError('Camera access needs a secure HTTPS page. Open the installed app or its secure preview.');
+      setCameraError(IS_NATIVE_ANDROID ? 'Secure camera access is unavailable in this build. Update the app and Android System WebView, then retry.' : 'Camera access needs a secure HTTPS page. Open the installed app or its secure preview.');
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraStatus('error');
-      setCameraError('This browser does not expose camera access. Try an up-to-date browser on your phone.');
+      setCameraError(IS_NATIVE_ANDROID ? 'Camera access is unavailable in this app build. Update Android System WebView and retry.' : 'This browser does not expose camera access. Try an up-to-date browser on your phone.');
       return;
     }
 
@@ -208,7 +310,7 @@ function App() {
     } catch (error) {
       setCameraStatus('error');
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-        setCameraError('Camera permission was not granted. Allow camera access in your browser settings and try again.');
+        setCameraError(IS_NATIVE_ANDROID ? 'Camera permission was not granted. Allow Riftline camera access in Android app settings, then retry.' : 'Camera permission was not granted. Allow camera access in your browser settings and try again.');
       } else if (error.name === 'NotFoundError') {
         setCameraError('No available camera was found on this device.');
       } else {
@@ -271,34 +373,38 @@ function App() {
   const statusLabel = cameraStatus === 'ready' ? 'CAMERA READY' : cameraStatus === 'checking' ? 'REQUESTING CAMERA' : 'CAMERA OFF';
 
   return (
-    <div className="app-shell">
-      <div className="ambient ambient-one" aria-hidden="true" />
-      <div className="ambient ambient-two" aria-hidden="true" />
+    <div className={`app-shell ${IS_NATIVE_ANDROID ? 'app-shell-native' : ''}`}>
+      {!IS_NATIVE_ANDROID && !fieldOpen && (
+        <>
+          <div className="ambient ambient-one" aria-hidden="true" />
+          <div className="ambient ambient-two" aria-hidden="true" />
 
-      <header className="topbar">
-        <button className="brand" type="button" onClick={fieldOpen ? closeField : undefined} aria-label="Riftline home">
-          <BrandMark />
-          <span className="brand-copy">
-            <strong>RIFTLINE</strong>
-            <small>ROOM TAG / FIELD SYSTEMS</small>
-          </span>
-        </button>
-        <div className="topbar-right">
-          <span className="build-pill"><i /> PROTOTYPE 01</span>
-          {installPrompt && (
-            <button className="install-button" type="button" onClick={installApp}>
-              <span aria-hidden="true">＋</span> Install
+          <header className="topbar">
+            <button className="brand" type="button" aria-label="Riftline home">
+              <BrandMark />
+              <span className="brand-copy">
+                <strong>RIFTLINE</strong>
+                <small>ROOM TAG / FIELD SYSTEMS</small>
+              </span>
             </button>
-          )}
-          <button className="profile-button" type="button" aria-label="Profile preview" title="Profile is coming in a later phase">
-            <span>R</span>
-          </button>
-        </div>
-      </header>
+            <div className="topbar-right">
+              <span className="build-pill"><i /> PROTOTYPE 01</span>
+              {installPrompt && (
+                <button className="install-button" type="button" onClick={installApp}>
+                  <span aria-hidden="true">＋</span> Install
+                </button>
+              )}
+              <button className="profile-button" type="button" aria-label="Profile preview" title="Profile is coming in a later phase">
+                <span>R</span>
+              </button>
+            </div>
+          </header>
+        </>
+      )}
 
       {fieldOpen ? (
         <section className="field-screen" aria-label="Local camera preview">
-          <video ref={videoRef} className="field-camera" autoPlay muted playsInline aria-label="Live camera preview, processed in this browser" />
+          <video ref={videoRef} className="field-camera" autoPlay muted playsInline aria-label="Live camera preview, processed on this device" />
           <div className="field-vignette" aria-hidden="true" />
           <div className="field-grid" aria-hidden="true" />
           <div className="field-hud-top">
@@ -324,6 +430,14 @@ function App() {
             <button className="stop-preview" type="button" onClick={closeField}>Stop preview <span>×</span></button>
           </div>
         </section>
+      ) : IS_NATIVE_ANDROID ? (
+        <NativeLobby
+          selectedMode={selectedMode}
+          onSelectMode={setSelectedMode}
+          chosenMode={chosenMode}
+          onOpenSetup={openSetup}
+          cameraStatus={cameraStatus}
+        />
       ) : (
         <>
           <main>
@@ -408,7 +522,7 @@ function App() {
                 <h2>Big game energy.<br /><em>Small setup.</em></h2>
               </div>
               <div className="principles-list">
-                <article className="principle-item"><span className="principle-number">A /</span><div><h3>Your phone is the kit.</h3><p>No wearable gear or separate blaster in this prototype. Camera preview stays in your browser.</p></div><span className="principle-symbol">⌁</span></article>
+                <article className="principle-item"><span className="principle-number">A /</span><div><h3>Your phone is the kit.</h3><p>No wearable gear or separate blaster in this prototype. Camera preview stays on this device.</p></div><span className="principle-symbol">⌁</span></article>
                 <article className="principle-item"><span className="principle-number">B /</span><div><h3>Hold your ground.</h3><p>Turn to aim; keep the floor clear and stay in a private, well-lit play space.</p></div><span className="principle-symbol">◎</span></article>
                 <article className="principle-item"><span className="principle-number">C /</span><div><h3>Start with a device check.</h3><p>Android 11+ is the target. Advanced AR is optional; camera and sensor fallbacks keep the first test broad.</p></div><span className="principle-symbol">↗</span></article>
               </div>
@@ -430,7 +544,7 @@ function App() {
               <div>
                 <span className="section-kicker">DEVICE CHECK / {chosenMode.label}</span>
                 <h2 id="setup-title">Prepare the field.</h2>
-                <p>Camera access is requested only when you tap below. This phase keeps the preview local to your browser.</p>
+                <p>Camera access is requested only when you tap below. This phase keeps the preview on this device.</p>
               </div>
               <button className="dialog-close" type="button" onClick={closeSetup} aria-label="Close setup">×</button>
             </div>
@@ -455,7 +569,7 @@ function App() {
               <div className="camera-check-copy">
                 <span className="step-number">01 / OPTICS</span>
                 <h3>Check your camera</h3>
-                <p>We ask for rear-camera access on this device. If a rear camera is unavailable, the browser may offer another camera.</p>
+                <p>We ask for rear-camera access on this device. If a rear camera is unavailable, Android may offer another camera.</p>
                 {cameraError && <p className="inline-error" role="alert">{cameraError}</p>}
                 <button className="outline-button" type="button" onClick={requestCamera} disabled={cameraStatus === 'checking' || cameraStatus === 'ready'}>
                   {cameraStatus === 'checking' ? 'Requesting permission…' : cameraStatus === 'ready' ? 'Camera connected' : 'Allow camera'}
@@ -468,13 +582,13 @@ function App() {
               <div className="check-card">
                 <div className="check-card-head"><span className="step-number">02 / MOTION</span><span className={`mini-state ${motionStatus === 'ready' ? 'state-ready' : ''}`}>{motionStatus === 'ready' ? 'SIGNAL FOUND' : motionStatus === 'checking' ? 'LISTENING' : motionStatus === 'unsupported' ? 'UNAVAILABLE' : motionStatus === 'denied' ? 'NOT ALLOWED' : motionStatus === 'no-signal' ? 'NO READING' : 'NOT TESTED'}</span></div>
                 <h3>Test phone movement</h3>
-                <p>{motionStatus === 'ready' ? 'Motion events are coming through. Full sensor calibration is a later milestone.' : 'Try a quick browser sensor check. If it is unavailable, the preview can still continue in fallback mode.'}</p>
+                <p>{motionStatus === 'ready' ? 'Motion events are coming through. Full sensor calibration is a later milestone.' : 'Try a quick device-sensor check. If it is unavailable, the preview can still continue in fallback mode.'}</p>
                 <button className="quiet-button" type="button" onClick={testMotion} disabled={motionStatus === 'checking'}>{motionStatus === 'checking' ? 'Move your phone gently…' : 'Test motion sensor'} <ArrowIcon /></button>
               </div>
               <div className="check-card ar-check-card">
                 <div className="check-card-head"><span className="step-number">03 / AR LAYER</span><span className={`mini-state ${arSupported ? 'state-ready' : ''}`}>{arSupported ? 'AVAILABLE' : 'OPTIONAL'}</span></div>
                 <h3>Use the widest fallback</h3>
-                <p>{arSupported ? 'This browser reports immersive AR support. The current build still uses a camera preview only.' : 'Some Android 11+ phones do not expose WebXR AR. Camera preview remains available; tracking will be designed as a graceful fallback.'}</p>
+                <p>{arSupported ? 'This device reports immersive AR support. The current build still uses a camera preview only.' : 'Some Android 11+ phones do not expose WebXR AR. Camera preview remains available; tracking will be designed as a graceful fallback.'}</p>
                 <div className="compatibility-note"><span>ANDROID TARGET</span><strong>11 AND NEWER</strong></div>
               </div>
             </div>
