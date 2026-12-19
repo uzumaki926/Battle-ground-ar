@@ -42,13 +42,22 @@ npm run build
 npm run preview
 ```
 
-## Build the Android debug APK
+## Build Android APKs
 
-Install Node.js 22+, Java 21 and Android SDK platform/build-tools 36, then run:
+For a local debug/test APK, install Node.js 22+, Java 21 and Android SDK platform/build-tools 36, then run:
 
 ```sh
 npm ci
 npm run android:debug-apk
 ```
 
-The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. It is a debug/test build, not a Play Store release. GitHub Actions builds it on a qualifying push or manual run and uploads it as the artifact `battle-ground-ar-android11plus-debug`.
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk` and uses Android's debug signing key.
+
+The GitHub Actions workflow builds a **signed release APK** using these repository Actions secrets:
+
+- `KEYSTORE_BASE64` — base64-encoded JKS/PKCS12 keystore file
+- `KEYSTORE_PASSWORD` — keystore password
+- `KEY_ALIAS` — signing key alias
+- `KEY_PASSWORD` — signing key password
+
+The workflow decodes the keystore into the runner's temporary directory, passes the signing settings to Gradle without printing their values, removes the temporary keystore after assembly, and uploads `battle-ground-ar-android11plus-signed-release`. Never commit the keystore or share secret values in chat. The release APK is a test/installable build; Play Store publishing and release QA are separate steps.

@@ -3,3 +3,7 @@ dist/
 .vite/
 .DS_Store
 *.log
+*.jks
+*.keystore
+*.p12
+*.pfx
