@@ -5,14 +5,15 @@ A landscape-first camera game prototype with an original local PvE training loop
 ## Current increment: Phase 02 — Local PvE
 
 - Android opens in an immersive, landscape-locked game lobby with a mode selector and a direct training mission entry.
-- The first local mission overlays clearly fictional, stylized drones and a boss on the live camera view. Tap a target or the pulse-fire control to hit it.
-- HUD includes player health, enemy health, medkits, wave/level, timer, score, kill count, and a schematic radar of the on-screen virtual targets.
-- Camera permission is requested only after the player chooses the device check and approves the safe-space prompt. The video stays on-device; the app does not upload or record it.
+- The local mission projects stylized, fictional drones and a boss into a 360° bearing field using the phone's orientation sensors. Turn in place to bring off-screen targets into view; a cue points toward the nearest off-screen target, and the compass radar shows all bearings.
+- `AIM` narrows the view. `FIRE` shoots through the center reticle with an original on-screen energy carbine, muzzle flash, tracer and impact effect. Tapping a visible target is also available.
+- HUD includes player/enemy health, medkits, wave/level, timer, score, eliminations, aim-sensor status and a 360° bearing radar (not a scanned room map).
+- Camera permission is requested only after the player selects the camera check. The mission requires a separate safe-space confirmation. Video remains on-device; the app does not upload or record it.
 - PWA/browser still has a responsive web shell; the Android APK uses the dedicated landscape lobby and camera HUD.
 
 ## Important limits
 
-This is an AR-style screen-space prototype, not full world-tracked AR. Virtual drones are game-created overlays; the app does **not** identify real people or objects as enemies, track room surfaces, or make real-world hit claims. The radar is schematic, not a scanned room map. Target recognition, calibrated AR anchors, weapon/loadout progression and multiplayer are not implemented yet. The camera/game flow and landscape layout still need physical Android device testing.
+This is a motion-aim camera overlay, not full ARCore/world-tracked AR. Target bearings are projected from device-orientation sensors, so turning the phone brings targets into and out of view. It does not track translation, pin drones to furniture, build a room mesh, estimate depth, or occlude targets behind real objects; stay in one spot and do not walk while playing. The bearing radar is schematic, not a scanned room map. The app does **not** identify real people or objects as enemies or make real-world hit claims. ARCore anchors, scene understanding, weapon/loadout progression and multiplayer are not implemented. Physical Android sensor/camera tuning and device testing remain necessary.
 
 The installable APK is a Capacitor app with a bundled React/WebView screen. It has a native Android shell and game-style controls, but it is not a Unity or fully native 3D game engine.
 
@@ -35,10 +36,16 @@ npm ci
 npm run dev
 ```
 
-For a production web build:
+Run the aim/projection unit tests and build the production web app with:
 
 ```sh
+npm test
 npm run build
+```
+
+For a local production preview:
+
+```sh
 npm run preview
 ```
 

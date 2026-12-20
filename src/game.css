@@ -942,3 +942,242 @@
 @media (prefers-reduced-motion: reduce) {
   .mission-target { animation: none; }
 }
+
+/* 360-degree motion aiming, original weapon HUD and one-shot feedback. */
+.mission-field .field-camera {
+  transform: scale(1);
+  transition: transform .18s ease-out;
+  will-change: transform;
+}
+
+.mission-field.is-aiming .field-camera { transform: scale(1.2); }
+.mission-field.is-aiming .mission-reticle {
+  width: clamp(52px, 7vw, 76px);
+  border-color: rgba(101, 220, 255, .78);
+  box-shadow: 0 0 25px rgba(101, 220, 255, .18), inset 0 0 17px rgba(101, 220, 255, .08);
+}
+
+.mission-field.is-aiming .mission-reticle::before,
+.mission-field.is-aiming .mission-reticle::after { background: rgba(101, 220, 255, .78); }
+.mission-field.is-aiming .mission-reticle b { background: #c9f7ff; box-shadow: 0 0 13px #65dcff; }
+
+.mission-target {
+  transform: translate(-50%, -50%) scale(var(--target-scale, 1));
+  transform-origin: center;
+  touch-action: manipulation;
+}
+
+@keyframes drone-hover {
+  from { transform: translate(-50%, -50%) translateY(-3px) scale(var(--target-scale, 1)); }
+  to { transform: translate(-50%, -50%) translateY(5px) scale(var(--target-scale, 1)); }
+}
+
+.mission-aim-signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 6px 8px;
+  border: 1px solid rgba(255,255,255,.11);
+  color: #88968f;
+  background: rgba(255,255,255,.035);
+  font: 6px var(--mono);
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.mission-aim-signal i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffc36e;
+  box-shadow: 0 0 7px rgba(255,195,110,.55);
+}
+
+.mission-aim-signal.is-ready { color: #c7f899; border-color: rgba(212,255,90,.24); }
+.mission-aim-signal.is-ready i { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+
+.mission-turn-cue {
+  position: absolute;
+  z-index: 7;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 76px;
+  padding: 8px 10px;
+  border: 1px solid rgba(101,220,255,.36);
+  color: #dffbff;
+  background: rgba(4,11,15,.79);
+  box-shadow: 0 0 18px rgba(101,220,255,.08);
+  text-align: center;
+  pointer-events: none;
+  animation: cue-pulse 1.6s ease-in-out infinite;
+}
+
+.mission-turn-cue span { color: #65dcff; font: 16px/1 var(--mono); }
+.mission-turn-cue strong { font: 7px var(--mono); letter-spacing: .1em; }
+.mission-turn-cue small { color: #8da29e; font: 5px var(--mono); letter-spacing: .06em; }
+.cue-left { top: 50%; left: 8px; transform: translateY(-50%); }
+.cue-right { top: 50%; right: 8px; transform: translateY(-50%); }
+.cue-top { top: 64px; left: 50%; transform: translateX(-50%); }
+.cue-bottom { bottom: 76px; left: 50%; transform: translateX(-50%); }
+
+.mission-gun {
+  position: absolute;
+  z-index: 4;
+  right: 3.1%;
+  bottom: max(65px, calc(env(safe-area-inset-bottom) + 58px));
+  width: clamp(145px, 23vw, 292px);
+  aspect-ratio: 2 / 1;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,.6)) drop-shadow(0 0 11px rgba(101,220,255,.13));
+  transform-origin: 78% 80%;
+}
+
+.mission-gun svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.weapon-barrel,
+.weapon-muzzle,
+.weapon-body,
+.weapon-stock,
+.weapon-grip { fill: url(#weapon-metal); stroke: #9eb3b3; stroke-width: 2.3; stroke-linejoin: round; }
+.weapon-rail,
+.weapon-sight,
+.weapon-trigger { fill: #18262d; stroke: #8ba4a5; stroke-width: 1.7; stroke-linejoin: round; }
+.weapon-core { fill: #0c2028; stroke: #52cce9; stroke-width: 2; }
+.weapon-core-glow { fill: url(#weapon-energy); stroke: #b9f8ff; stroke-width: 1.4; }
+.weapon-detail { fill: none; stroke: rgba(210,232,230,.68); stroke-width: 2; stroke-linecap: round; }
+.weapon-bolt { fill: #d8fdff; stroke: #55d8f2; stroke-width: 2; filter: drop-shadow(0 0 6px #65dcff); }
+.weapon-muzzle-anchor { position: absolute; top: 30%; left: 2%; width: 2px; height: 2px; }
+.weapon-muzzle-flash {
+  position: absolute;
+  top: 12%;
+  left: -18%;
+  width: 38%;
+  height: 70%;
+  opacity: 0;
+  background: radial-gradient(ellipse at 90% 50%, rgba(235,255,255,.97), rgba(101,220,255,.75) 17%, rgba(101,220,255,.18) 48%, transparent 72%);
+  clip-path: polygon(0 50%, 60% 37%, 100% 50%, 62% 64%);
+}
+
+.mission-gun.is-firing { animation: weapon-recoil .17s cubic-bezier(.2,.85,.3,1); }
+.mission-gun.is-firing .weapon-muzzle-flash { animation: muzzle-flash .17s ease-out; }
+.mission-gun.is-aiming { transform: translate(-8px,-7px) scale(1.035); }
+
+.mission-shot-fx { position: absolute; z-index: 6; inset: 0; overflow: hidden; pointer-events: none; }
+.shot-tracer {
+  position: absolute;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(101,220,255,.08), #c9f7ff 74%, #fff);
+  box-shadow: 0 0 8px #65dcff, 0 0 20px rgba(101,220,255,.78);
+  transform-origin: left center;
+  animation: tracer-flash .2s ease-out forwards;
+}
+.shot-hit .shot-tracer { background: linear-gradient(90deg, rgba(101,220,255,.08), #c9f7ff 70%, #fff); }
+.shot-miss .shot-tracer { background: linear-gradient(90deg, rgba(255,196,110,.06), #ffd28a 78%, #fff); box-shadow: 0 0 9px #ffc36e; }
+.shot-projectile {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border: 1px solid #e8ffff;
+  border-radius: 50%;
+  background: #8df0ff;
+  box-shadow: 0 0 7px 3px rgba(101,220,255,.65), 0 0 18px 5px rgba(101,220,255,.28);
+  animation: projectile-flight .16s cubic-bezier(.22,.7,.34,1) forwards;
+}
+.shot-miss .shot-projectile { background: #ffd18a; box-shadow: 0 0 8px 3px rgba(255,195,110,.6); }
+.shot-impact {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 1px solid #c8f9ff;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 16px #65dcff, inset 0 0 8px #65dcff;
+  animation: impact-pop .21s ease-out forwards;
+}
+.shot-miss .shot-impact { border-color: #ffd18a; box-shadow: 0 0 12px #ffc36e; }
+
+.mission-aim-button {
+  display: grid;
+  width: 64px;
+  min-height: 43px;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+  border: 1px solid rgba(101,220,255,.42);
+  border-radius: 3px;
+  color: #cbf5ff;
+  background: rgba(101,220,255,.07);
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease, transform .14s ease;
+}
+
+.mission-aim-button:hover,
+.mission-aim-button.is-active { border-color: #65dcff; background: rgba(101,220,255,.2); box-shadow: 0 0 15px rgba(101,220,255,.13); }
+.mission-aim-button:active { transform: scale(.96); }
+.aim-button-reticle { font: 15px/1 var(--mono); }
+.mission-aim-button strong { font: 700 7px var(--mono); letter-spacing: .11em; }
+
+.mission-bottom-hud {
+  grid-template-columns: minmax(100px, 1fr) minmax(132px, auto) 64px 70px auto auto;
+  gap: clamp(6px, 1.2vw, 15px);
+}
+
+@keyframes cue-pulse { 0%,100% { opacity: .68; } 50% { opacity: 1; } }
+@keyframes weapon-recoil { 0% { transform: translate(0,0); } 38% { transform: translate(5px,4px); } 100% { transform: translate(0,0); } }
+@keyframes muzzle-flash { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(.72); } }
+@keyframes tracer-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes projectile-flight {
+  0% { opacity: 1; transform: translate(0,0) scale(1.25); }
+  100% { opacity: .15; transform: translate(var(--shot-dx),var(--shot-dy)) scale(.35); }
+}
+@keyframes impact-pop { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: 1; transform: scale(1.18); } 100% { opacity: 0; transform: scale(1.65); } }
+
+@media (max-width: 760px) and (orientation: landscape) {
+  .mission-bottom-hud { grid-template-columns: minmax(80px, 1fr) minmax(84px, auto) 54px 60px auto; }
+  .mission-aim-signal,
+  .mission-score-stat,
+  .mission-camera-status { display: none; }
+  .mission-aim-button { width: 54px; min-height: 40px; }
+}
+
+@media (max-width: 580px) and (orientation: landscape) {
+  .mission-bottom-hud { grid-template-columns: minmax(52px, 1fr) 46px 52px auto; gap: 5px; }
+  .mission-weapon-readout { display: none; }
+  .mission-aim-button { width: 46px; min-height: 38px; }
+  .mission-aim-button strong { font-size: 6px; }
+  .mission-fire-button { width: 52px; height: 38px; }
+  .mission-fire-button small { font-size: 4px; }
+  .mission-medkit { min-width: 60px; }
+  .mission-gun { right: 2%; bottom: 54px; width: clamp(125px, 24vw, 190px); }
+  .cue-left { left: 3px; }
+  .cue-right { right: 3px; }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .mission-gun { bottom: max(51px, calc(env(safe-area-inset-bottom) + 46px)); width: clamp(125px, 21vw, 210px); }
+  .cue-top { top: 53px; }
+  .cue-bottom { bottom: 59px; }
+}
+
+@media (orientation: portrait) {
+  .mission-aim-signal { display: none; }
+  .mission-gun { right: 2%; bottom: 112px; width: clamp(130px, 32vw, 220px); }
+  .mission-bottom-hud { grid-template-columns: minmax(0,1fr) 55px 64px auto; }
+  .mission-weapon-readout { display: none; }
+  .mission-safety-copy { grid-column: 1 / -1; }
+  .mission-aim-button { width: 55px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-target,
+  .mission-turn-cue,
+  .mission-gun,
+  .shot-tracer,
+  .shot-projectile,
+  .shot-impact { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .mission-field .field-camera { transition-duration: .01ms; }
+}

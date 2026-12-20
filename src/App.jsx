@@ -166,7 +166,7 @@ function NativeLobby({ selectedMode, onSelectMode, chosenMode, onOpenSetup, came
               <span className="native-radar-coord native-radar-coord-bottom">Y / 00.00</span>
             </div>
             <div className="native-device-status"><span><i /> CAMERA / {cameraLabel}</span><strong>ANDROID 11+</strong></div>
-            <p className="native-field-note">Fictional screen-space drones only. Room tracking and multiplayer are not active in this build.</p>
+            <p className="native-field-note">360° motion-aim overlays · no room mesh, depth occlusion or multiplayer.</p>
           </aside>
         </div>
       </div>
@@ -334,7 +334,7 @@ function App() {
 
       if (motionHandlerRef.current) window.removeEventListener('deviceorientation', motionHandlerRef.current);
       const onOrientation = (event) => {
-        const hasReading = [event.alpha, event.beta, event.gamma].some((value) => Number.isFinite(value));
+        const hasReading = [event.alpha, event.beta, event.gamma].every((value) => Number.isFinite(value));
         if (!hasReading) return;
         window.removeEventListener('deviceorientation', onOrientation);
         motionHandlerRef.current = null;
@@ -353,8 +353,22 @@ function App() {
     }
   };
 
-  const startFieldPreview = () => {
+  const startFieldPreview = async () => {
     if (!safeSpaceConfirmed || cameraStatus !== 'ready') return;
+    const OrientationEvent = window.DeviceOrientationEvent;
+
+    if (!OrientationEvent) {
+      setMotionStatus('unsupported');
+    } else if (typeof OrientationEvent.requestPermission === 'function' && motionStatus !== 'ready') {
+      setMotionStatus('checking');
+      try {
+        const permission = await OrientationEvent.requestPermission();
+        setMotionStatus(permission === 'granted' ? 'ready' : 'denied');
+      } catch {
+        setMotionStatus('denied');
+      }
+    }
+
     setSetupOpen(false);
     setFieldOpen(true);
   };
@@ -550,15 +564,15 @@ function App() {
 
             <div className="check-grid">
               <div className="check-card">
-                <div className="check-card-head"><span className="step-number">02 / MOTION</span><span className={`mini-state ${motionStatus === 'ready' ? 'state-ready' : ''}`}>{motionStatus === 'ready' ? 'SIGNAL FOUND' : motionStatus === 'checking' ? 'LISTENING' : motionStatus === 'unsupported' ? 'UNAVAILABLE' : motionStatus === 'denied' ? 'NOT ALLOWED' : motionStatus === 'no-signal' ? 'NO READING' : 'NOT TESTED'}</span></div>
-                <h3>Test phone movement</h3>
-                <p>{motionStatus === 'ready' ? 'Motion events are coming through. Full sensor calibration is a later milestone.' : 'Try a quick device-sensor check. If it is unavailable, the preview can still continue in fallback mode.'}</p>
-                <button className="quiet-button" type="button" onClick={testMotion} disabled={motionStatus === 'checking'}>{motionStatus === 'checking' ? 'Move your phone gently…' : 'Test motion sensor'} <ArrowIcon /></button>
+                <div className="check-card-head"><span className="step-number">02 / AIM SENSORS</span><span className={`mini-state ${motionStatus === 'ready' ? 'state-ready' : ''}`}>{motionStatus === 'ready' ? 'SIGNAL FOUND' : motionStatus === 'checking' ? 'LISTENING' : motionStatus === 'unsupported' ? 'UNAVAILABLE' : motionStatus === 'denied' ? 'TOUCH FALLBACK' : motionStatus === 'no-signal' ? 'NO READING' : 'NOT TESTED'}</span></div>
+                <h3>Turn to aim</h3>
+                <p>{motionStatus === 'ready' ? 'Aim sensor is live. Face forward briefly when the mission opens, then turn in place to scan all 360 degrees.' : 'Motion drives 360-degree turn-to-aim. Test it now or continue with tappable targets if the sensor is unavailable.'}</p>
+                <button className="quiet-button" type="button" onClick={testMotion} disabled={motionStatus === 'checking'}>{motionStatus === 'checking' ? 'Move your phone gently…' : 'Test turn-to-aim'} <ArrowIcon /></button>
               </div>
               <div className="check-card ar-check-card">
-                <div className="check-card-head"><span className="step-number">03 / AR LAYER</span><span className={`mini-state ${arSupported ? 'state-ready' : ''}`}>{arSupported ? 'AVAILABLE' : 'OPTIONAL'}</span></div>
-                <h3>Use the widest fallback</h3>
-                <p>{arSupported ? 'This device reports immersive AR support, but the current mission still uses screen-space virtual drones, not world tracking.' : 'Some Android 11+ phones do not expose WebXR AR. The local camera background and screen-space training targets remain available.'}</p>
+                <div className="check-card-head"><span className="step-number">03 / SPATIAL AR</span><span className="mini-state">NOT IN BUILD</span></div>
+                <h3>Room-anchor status</h3>
+                <p>{arSupported ? 'WebXR AR is available on this phone, but this prototype does not start an AR session. Drones use motion bearings without room anchors or surface occlusion.' : 'This phone will use the camera plus motion bearings; no room mesh, depth or occlusion is available in this build.'}</p>
                 <div className="compatibility-note"><span>ANDROID TARGET</span><strong>11 AND NEWER</strong></div>
               </div>
             </div>
@@ -571,11 +585,11 @@ function App() {
 
             <div className="dialog-footer">
               <span className="phase-note">PHASE 02 / LOCAL TRAINING</span>
-              <button className="primary-button" type="button" onClick={startFieldPreview} disabled={!safeSpaceConfirmed || cameraStatus !== 'ready'}>
-                Open local preview <ArrowIcon />
+              <button className="primary-button" type="button" onClick={startFieldPreview} disabled={!safeSpaceConfirmed || cameraStatus !== 'ready' || motionStatus === 'checking'}>
+                {motionStatus === 'checking' ? 'Requesting aim sensor…' : 'Enter camera mission'} <ArrowIcon />
               </button>
             </div>
-            <p className="prototype-disclaimer">Virtual pulse hits are local only. Real-world target recognition, room tracking, accounts, recording and multiplayer are not active.</p>
+            <p className="prototype-disclaimer">Targets use motion-based direction only—not an ARCore room mesh, depth or occlusion. No real people or objects are detected; the camera stays on this device.</p>
           </section>
         </div>
       )}
