@@ -5,8 +5,8 @@ A landscape-first camera game prototype with an original local PvE training loop
 ## Current increment: Phase 02 — Local PvE
 
 - Android opens in an immersive, landscape-locked game lobby with a mode selector and a direct training mission entry.
-- The local mission projects stylized, fictional drones and a boss into a 360° bearing field using the phone's orientation sensors. Turn in place to bring off-screen targets into view; a cue points toward the nearest off-screen target, and the compass radar shows all bearings.
-- `AIM` narrows the view. `FIRE` shoots through the center reticle with an original on-screen energy carbine, muzzle flash, tracer and impact effect. Tapping a visible target is also available.
+- The local mission projects original, high-detail rendered scout-drone and armored-boss sprites into a 360° bearing field. Targets occupy several virtual altitudes and bob through the sky as the player turns and tilts the phone; they are not pinned to room surfaces.
+- A directional cue points toward the nearest off-screen target and the compass radar shows all bearings. `AIM` narrows the view; a forgiving reticle-assist radius highlights a lock before `FIRE`. The original on-screen energy carbine has muzzle flash, recoil, tracer and impact feedback. Tapping a visible target remains available.
 - HUD includes player/enemy health, medkits, wave/level, timer, score, eliminations, aim-sensor status and a 360° bearing radar (not a scanned room map).
 - Camera permission is requested only after the player selects the camera check. The mission requires a separate safe-space confirmation. Video remains on-device; the app does not upload or record it.
 - PWA/browser still has a responsive web shell; the Android APK uses the dedicated landscape lobby and camera HUD.

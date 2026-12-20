@@ -217,7 +217,10 @@ function App() {
     return () => {
       mounted = false;
       window.removeEventListener('beforeinstallprompt', onInstallPrompt);
-      if (motionHandlerRef.current) window.removeEventListener('deviceorientation', motionHandlerRef.current);
+      if (motionHandlerRef.current) {
+        window.removeEventListener('deviceorientation', motionHandlerRef.current);
+        window.removeEventListener('deviceorientationabsolute', motionHandlerRef.current);
+      }
       if (motionTimerRef.current) window.clearTimeout(motionTimerRef.current);
       streamRef.current?.getTracks().forEach((track) => track.stop());
     };
@@ -332,19 +335,25 @@ function App() {
         }
       }
 
-      if (motionHandlerRef.current) window.removeEventListener('deviceorientation', motionHandlerRef.current);
+      if (motionHandlerRef.current) {
+        window.removeEventListener('deviceorientation', motionHandlerRef.current);
+        window.removeEventListener('deviceorientationabsolute', motionHandlerRef.current);
+      }
       const onOrientation = (event) => {
         const hasReading = [event.alpha, event.beta, event.gamma].every((value) => Number.isFinite(value));
         if (!hasReading) return;
         window.removeEventListener('deviceorientation', onOrientation);
+        window.removeEventListener('deviceorientationabsolute', onOrientation);
         motionHandlerRef.current = null;
         if (motionTimerRef.current) window.clearTimeout(motionTimerRef.current);
         setMotionStatus('ready');
       };
       motionHandlerRef.current = onOrientation;
-      window.addEventListener('deviceorientation', onOrientation, { once: false });
+      window.addEventListener('deviceorientation', onOrientation);
+      window.addEventListener('deviceorientationabsolute', onOrientation);
       motionTimerRef.current = window.setTimeout(() => {
         window.removeEventListener('deviceorientation', onOrientation);
+        window.removeEventListener('deviceorientationabsolute', onOrientation);
         motionHandlerRef.current = null;
         setMotionStatus((current) => current === 'checking' ? 'no-signal' : current);
       }, 1800);
@@ -566,7 +575,7 @@ function App() {
               <div className="check-card">
                 <div className="check-card-head"><span className="step-number">02 / AIM SENSORS</span><span className={`mini-state ${motionStatus === 'ready' ? 'state-ready' : ''}`}>{motionStatus === 'ready' ? 'SIGNAL FOUND' : motionStatus === 'checking' ? 'LISTENING' : motionStatus === 'unsupported' ? 'UNAVAILABLE' : motionStatus === 'denied' ? 'TOUCH FALLBACK' : motionStatus === 'no-signal' ? 'NO READING' : 'NOT TESTED'}</span></div>
                 <h3>Turn to aim</h3>
-                <p>{motionStatus === 'ready' ? 'Aim sensor is live. Face forward briefly when the mission opens, then turn in place to scan all 360 degrees.' : 'Motion drives 360-degree turn-to-aim. Test it now or continue with tappable targets if the sensor is unavailable.'}</p>
+                <p>{motionStatus === 'ready' ? 'Aim sensor is live. Face forward briefly when the mission opens, then turn in place and tilt up or down to track drones at different virtual heights.' : 'Motion drives 360-degree turn-to-aim and vertical flight. Test it now or use tappable targets if the sensor is unavailable.'}</p>
                 <button className="quiet-button" type="button" onClick={testMotion} disabled={motionStatus === 'checking'}>{motionStatus === 'checking' ? 'Move your phone gently…' : 'Test turn-to-aim'} <ArrowIcon /></button>
               </div>
               <div className="check-card ar-check-card">

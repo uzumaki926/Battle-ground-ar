@@ -260,8 +260,8 @@
   justify-items: center;
   align-content: center;
   gap: 4px;
-  width: clamp(92px, 12vw, 142px);
-  aspect-ratio: 1.18;
+  width: clamp(110px, 14vw, 176px);
+  aspect-ratio: 1.35;
   padding: 6px 8px;
   border: 0;
   border-radius: 0;
@@ -275,8 +275,8 @@
 }
 
 .mission-target.target-boss {
-  width: clamp(140px, 18vw, 214px);
-  aspect-ratio: 1.26;
+  width: clamp(170px, 22vw, 270px);
+  aspect-ratio: 1.42;
   color: #ffad58;
   animation-duration: 4.2s;
 }
@@ -300,6 +300,22 @@
   width: 17px;
   height: 17px;
   opacity: 1;
+}
+
+.mission-target.is-aim-locked {
+  filter: drop-shadow(0 0 14px currentColor) drop-shadow(0 3px 12px rgba(0, 0, 0, .75));
+}
+
+.mission-target.is-aim-locked .target-lock-corner {
+  width: 19px;
+  height: 19px;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.mission-target.is-aim-locked .target-hit-prompt {
+  color: var(--lime);
+  text-shadow: 0 0 8px rgba(212,255,90,.8);
 }
 
 .target-label,
@@ -331,36 +347,26 @@
 
 .target-glyph {
   display: grid;
-  width: 74%;
+  width: 94%;
+  height: 100%;
   min-height: 0;
   place-items: center;
   color: currentColor;
-  filter: drop-shadow(0 0 9px currentColor);
 }
 
-.target-glyph svg {
+.target-glyph img {
   display: block;
   width: 100%;
   height: 100%;
-  max-height: 72px;
+  max-height: 88px;
+  object-fit: contain;
   overflow: visible;
-  fill: rgba(39, 109, 94, .27);
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.7)) drop-shadow(0 0 10px rgba(101,220,255,.38));
 }
 
-.target-boss .target-glyph svg {
-  fill: rgba(137, 59, 25, .36);
-  stroke-width: 2.3;
-  max-height: 98px;
-}
-
-.target-glyph circle {
-  fill: currentColor;
-  stroke: #08100f;
-  stroke-width: 1.4;
+.target-boss .target-glyph img {
+  max-height: 128px;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.78)) drop-shadow(0 0 14px rgba(255,155,73,.34));
 }
 
 .target-health-track {
@@ -890,8 +896,8 @@
   .mission-medkit strong { font-size: 6px; }
   .mission-medkit small { font-size: 4px; }
   .medkit-cross { width: 20px; height: 20px; }
-  .mission-target { width: 84px; }
-  .mission-target.target-boss { width: 128px; }
+  .mission-target { width: clamp(112px, 23vw, 145px); }
+  .mission-target.target-boss { width: clamp(150px, 32vw, 190px); }
   .target-label,
   .target-hit-prompt { font-size: 4px; }
 }
@@ -927,8 +933,8 @@
   .mission-health-panel { max-width: none; }
   .mission-right-panel { top: 105px; width: 116px; }
   .mission-map-display { height: 64px; }
-  .mission-target { width: clamp(86px, 24vw, 120px); }
-  .mission-target.target-boss { width: clamp(128px, 34vw, 170px); }
+  .mission-target { width: clamp(110px, 28vw, 150px); }
+  .mission-target.target-boss { width: clamp(148px, 38vw, 210px); }
   .mission-bottom-hud {
     grid-template-columns: minmax(0, 1fr) 74px 74px;
     gap: 6px;
@@ -960,6 +966,14 @@
 .mission-field.is-aiming .mission-reticle::before,
 .mission-field.is-aiming .mission-reticle::after { background: rgba(101, 220, 255, .78); }
 .mission-field.is-aiming .mission-reticle b { background: #c9f7ff; box-shadow: 0 0 13px #65dcff; }
+
+.mission-field.has-lock .mission-reticle {
+  border-color: var(--lime);
+  box-shadow: 0 0 28px rgba(212,255,90,.26), inset 0 0 18px rgba(212,255,90,.1);
+}
+
+.mission-field.has-lock .mission-reticle::before,
+.mission-field.has-lock .mission-reticle::after { background: var(--lime); box-shadow: 0 0 8px rgba(212,255,90,.68); }
 
 .mission-target {
   transform: translate(-50%, -50%) scale(var(--target-scale, 1));

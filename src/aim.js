@@ -2,6 +2,8 @@ export const NORMAL_HORIZONTAL_FOV = 88;
 export const NORMAL_VERTICAL_FOV = 62;
 export const AIM_HORIZONTAL_FOV = 72;
 export const AIM_VERTICAL_FOV = 52;
+export const NORMAL_HIT_TOLERANCE = 18;
+export const AIM_HIT_TOLERANCE = 13;
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -96,13 +98,17 @@ export function projectTarget(target, cameraPose, {
   if (!sensorReady) {
     const yawDelta = shortestAngleDelta(movedTarget.bearing, cameraPose.yaw);
     const pitchDelta = movedTarget.elevation - cameraPose.pitch;
+    const screenX = target.fallbackX ?? 50;
+    const fallbackY = target.fallbackY ?? 51;
+    const flightOffset = movedTarget.elevation - target.elevation;
+    const screenY = Math.max(12, Math.min(86, fallbackY - flightOffset * 0.72));
     return {
       ...movedTarget,
-      screenX: target.fallbackX ?? 50,
-      screenY: target.fallbackY ?? 51,
+      screenX,
+      screenY,
       yawDelta,
       pitchDelta,
-      aimDistance: Math.hypot(((target.fallbackX ?? 50) - 50) * 0.7, ((target.fallbackY ?? 51) - 51) * 0.7),
+      aimDistance: Math.hypot((screenX - 50) * 0.7, (screenY - 51) * 0.7),
       visible: true,
       scale: target.type === 'boss' ? 1.2 : target.scale ?? 1,
     };
@@ -125,6 +131,21 @@ export function projectTarget(target, cameraPose, {
     visible,
     scale: target.type === 'boss' ? rangeScale * 1.15 : rangeScale,
   };
+}
+
+export function selectReticleTarget(targets, { aiming = false } = {}) {
+  const tolerance = aiming ? AIM_HIT_TOLERANCE : NORMAL_HIT_TOLERANCE;
+  let nearest = null;
+
+  for (const target of targets) {
+    if (!target.visible) continue;
+    const assistedTolerance = tolerance + (target.type === 'boss' ? 2 : 0);
+    if (target.aimDistance <= assistedTolerance && (!nearest || target.aimDistance < nearest.aimDistance)) {
+      nearest = target;
+    }
+  }
+
+  return nearest;
 }
 
 export function radarPosition(target, cameraYaw, seconds = 0) {

@@ -5,6 +5,7 @@ import {
   normalizeDegrees,
   projectTarget,
   radarPosition,
+  selectReticleTarget,
   shortestAngleDelta,
 } from '../src/aim.js';
 
@@ -54,6 +55,33 @@ test('a world-bearing target leaves view, then reprojects to the reticle after a
   assert.ok(Math.abs(facingTarget.screenY - 51) < 0.01);
 });
 
+test('high flyers project above the sight and center when the phone tilts up', () => {
+  const highFlyer = {
+    ...target,
+    bearing: 0,
+    elevation: 26,
+    orbitRate: 0,
+    orbitWobble: 0,
+    bobAmount: 0,
+    phase: 0,
+  };
+  const phoneLevel = projectTarget(highFlyer, { yaw: 0, pitch: 0 }, { seconds: 0 });
+  const phoneTiltedUp = projectTarget(highFlyer, { yaw: 0, pitch: 26 }, { seconds: 0 });
+
+  assert.equal(phoneLevel.visible, true);
+  assert.ok(phoneLevel.screenY < 35);
+  assert.ok(Math.abs(phoneTiltedUp.screenY - 51) < 0.01);
+});
+
+test('reticle assist widens hip-fire and gives precise aim mode a visible lock', () => {
+  const near = projectTarget(target, { yaw: 102, pitch: 4 }, { seconds: 0 });
+  assert.equal(selectReticleTarget([near], { aiming: false }), near);
+  assert.equal(selectReticleTarget([near], { aiming: true }), null);
+
+  const centered = projectTarget(target, { yaw: 116, pitch: 4 }, { seconds: 0 });
+  assert.equal(selectReticleTarget([centered], { aiming: true }), centered);
+});
+
 test('radar keeps off-screen world targets around the compass ring', () => {
   const position = radarPosition(target, 0, 0);
   assert.ok(position.left > 50);
@@ -61,9 +89,20 @@ test('radar keeps off-screen world targets around the compass ring', () => {
   assert.notDeepEqual(radarPosition(target, 120, 0), position);
 });
 
-test('sensor fallback provides an on-screen tappable target position', () => {
-  const fallback = projectTarget(target, { yaw: 0, pitch: 0 }, { sensorReady: false });
-  assert.equal(fallback.visible, true);
-  assert.equal(fallback.screenX, 60);
-  assert.equal(fallback.screenY, 40);
+test('sensor fallback provides a tappable target and keeps its flight bob visible', () => {
+  const fallbackTarget = {
+    ...target,
+    elevation: 20,
+    fallbackY: 45,
+    bobAmount: 12,
+    bobSpeed: 1,
+    phase: 0,
+  };
+  const grounded = projectTarget(fallbackTarget, { yaw: 0, pitch: 0 }, { sensorReady: false, seconds: 0 });
+  const rising = projectTarget(fallbackTarget, { yaw: 0, pitch: 0 }, { sensorReady: false, seconds: Math.PI / 2 });
+
+  assert.equal(grounded.visible, true);
+  assert.equal(grounded.screenX, 60);
+  assert.equal(grounded.screenY, 45);
+  assert.ok(rising.screenY < grounded.screenY);
 });

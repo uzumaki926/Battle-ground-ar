@@ -5,6 +5,7 @@ import {
   getCameraPose,
   projectTarget,
   radarPosition,
+  selectReticleTarget,
   shortestAngleDelta,
 } from './aim.js';
 
@@ -18,17 +19,17 @@ function buildWave(level, modeId = 'solo') {
       : level % 2 === 0;
 
   const normalPoints = [
-    { bearing: 0, elevation: 0, fallbackX: 50, fallbackY: 43 },
-    { bearing: 76, elevation: 9, fallbackX: 77, fallbackY: 37 },
-    { bearing: 171, elevation: -7, fallbackX: 67, fallbackY: 64 },
-    { bearing: 263, elevation: 11, fallbackX: 27, fallbackY: 45 },
-    { bearing: 318, elevation: -12, fallbackX: 34, fallbackY: 65 },
+    { bearing: 0, elevation: 18, fallbackX: 50, fallbackY: 32 },
+    { bearing: 76, elevation: 27, fallbackX: 77, fallbackY: 25 },
+    { bearing: 171, elevation: 8, fallbackX: 67, fallbackY: 43 },
+    { bearing: 263, elevation: 31, fallbackX: 27, fallbackY: 24 },
+    { bearing: 318, elevation: 12, fallbackX: 34, fallbackY: 40 },
   ];
   const bossPoints = [
-    { bearing: 0, elevation: 1, type: 'boss', fallbackX: 52, fallbackY: 42 },
-    { bearing: 104, elevation: -8, type: 'drone', fallbackX: 23, fallbackY: 60 },
-    { bearing: 244, elevation: 10, type: 'drone', fallbackX: 78, fallbackY: 36 },
-    ...(modeId === 'squad' ? [{ bearing: 168, elevation: 5, type: 'drone', fallbackX: 44, fallbackY: 68 }] : []),
+    { bearing: 0, elevation: 23, type: 'boss', fallbackX: 52, fallbackY: 30 },
+    { bearing: 104, elevation: 31, type: 'drone', fallbackX: 23, fallbackY: 24 },
+    { bearing: 244, elevation: 14, type: 'drone', fallbackX: 78, fallbackY: 38 },
+    ...(modeId === 'squad' ? [{ bearing: 168, elevation: 35, type: 'drone', fallbackX: 44, fallbackY: 20 }] : []),
   ];
   const points = bossWave
     ? bossPoints
@@ -44,12 +45,12 @@ function buildWave(level, modeId = 'solo') {
       id: `${level}-${isBoss ? 'boss' : 'drone'}-${index}`,
       type: point.type ?? 'drone',
       bearing: (point.bearing + jitter + 360) % 360,
-      elevation: point.elevation + (((level + index) % 3) - 1) * 2,
+      elevation: point.elevation + (((level + index) % 3) - 1) * 3,
       range: isBoss ? 5.2 : 5.5 + ((level + index * 2) % 5),
       orbitRate: sign * (isBoss ? 1.25 : 1.7 + ((level + index) % 4) * 0.45),
-      orbitWobble: isBoss ? 1.3 : 2.1,
-      bobAmount: isBoss ? 1.1 : 2.4,
-      bobSpeed: 0.55 + ((level + index) % 4) * 0.11,
+      orbitWobble: isBoss ? 1.7 : 3.2,
+      bobAmount: isBoss ? 4.5 : 7 + ((level + index) % 3) * 2,
+      bobSpeed: 0.72 + ((level + index) % 4) * 0.11,
       phase: ((level * 37 + index * 83) % 360) * (Math.PI / 180),
       fallbackX: point.fallbackX,
       fallbackY: point.fallbackY,
@@ -82,34 +83,17 @@ function formatTime(seconds) {
   return `${minutes}:${remainder}`;
 }
 
-function DroneGlyph() {
-  return (
-    <svg viewBox="0 0 100 74" aria-hidden="true">
-      <path d="M22 25 5 17l-2 6 17 12M78 25l17-8 2 6-17 12M21 47 5 56l3 6 18-10M79 47l16 9-3 6-18-10" />
-      <path d="m31 22 19-10 19 10 8 17-8 17-19 8-19-8-8-17z" />
-      <path d="m41 31 9-5 9 5v12l-9 5-9-5z" />
-      <circle cx="50" cy="37" r="4" />
-      <path d="M12 17h8M80 17h8M12 58h8M80 58h8" />
-    </svg>
-  );
-}
-
-function BossGlyph() {
-  return (
-    <svg viewBox="0 0 120 100" aria-hidden="true">
-      <path d="M60 5 70 23l21-6 1 22 21 9-14 18 8 21-23 1-11 12-13-16-20 7-6-22-20-8 12-19-7-19 23-4z" />
-      <path d="m40 35 20-12 20 12v27L60 74 40 62z" />
-      <path d="m51 42 9-5 9 5v12l-9 5-9-5z" />
-      <circle cx="60" cy="48" r="4" />
-      <path d="M18 50h20M82 50h20M60 5v16M60 78v17" />
-      <circle cx="26" cy="50" r="3" />
-      <circle cx="94" cy="50" r="3" />
-    </svg>
-  );
-}
-
 function TargetGlyph({ type }) {
-  return type === 'boss' ? <BossGlyph /> : <DroneGlyph />;
+  const isBoss = type === 'boss';
+  return (
+    <img
+      src={isBoss ? '/assets/warden-boss.webp' : '/assets/scout-drone.webp'}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      decoding="async"
+    />
+  );
 }
 
 function MissionRadar({ targets, cameraYaw, seconds }) {
@@ -140,14 +124,14 @@ function MissionRadar({ targets, cameraYaw, seconds }) {
   );
 }
 
-function MissionTarget({ target, onShoot, pulseId }) {
+function MissionTarget({ target, onShoot, pulseId, locked = false }) {
   const isBoss = target.type === 'boss';
   const health = Math.max(0, (target.hp / target.maxHp) * 100);
   const targetName = isBoss ? 'SIGNAL WARDEN' : 'SCOUT DRONE';
 
   return (
     <button
-      className={`mission-target ${isBoss ? 'target-boss' : 'target-drone'} ${pulseId === target.id ? 'is-pulsed' : ''}`}
+      className={`mission-target ${isBoss ? 'target-boss' : 'target-drone'} ${pulseId === target.id ? 'is-pulsed' : ''} ${locked ? 'is-aim-locked' : ''}`}
       style={{
         left: `${target.screenX}%`,
         top: `${target.screenY}%`,
@@ -242,10 +226,13 @@ function MissionField({ videoRef, chosenMode, onExit }) {
   const shotTimerRef = useRef(null);
   const missionStartedRef = useRef(0);
   const sensorRef = useRef({
+    source: null,
     baselineYaw: null,
     baselinePitch: null,
-    absoluteYaw: null,
-    absolutePitch: null,
+    sourceYawOffset: 0,
+    sourcePitchOffset: 0,
+    lastYaw: null,
+    lastPitch: null,
     targetYaw: 0,
     targetPitch: 0,
     yaw: 0,
@@ -258,29 +245,42 @@ function MissionField({ videoRef, chosenMode, onExit }) {
     let frameId = 0;
     let lastPublished = 0;
 
-    const onOrientation = (event) => {
+    let absoluteStreamSeen = false;
+
+    const updateOrientation = (event, forceAbsolute = false) => {
       const screenAngle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
-      const absolutePose = getCameraPose(event, screenAngle);
-      if (!absolutePose) return;
+      const pose = getCameraPose(event, screenAngle);
+      if (!pose) return;
+
+      const source = forceAbsolute || event.absolute === true ? 'absolute' : 'relative';
+      if (source === 'absolute') absoluteStreamSeen = true;
+      else if (absoluteStreamSeen) return;
 
       const sensor = sensorRef.current;
-      sensor.absoluteYaw = absolutePose.yaw;
-      sensor.absolutePitch = absolutePose.pitch;
-      if (sensor.baselineYaw === null) {
-        sensor.baselineYaw = absolutePose.yaw;
-        sensor.baselinePitch = absolutePose.pitch;
-        sensor.yaw = 0;
-        sensor.pitch = 0;
-        sensor.targetYaw = 0;
-        sensor.targetPitch = 0;
+      if (sensor.source !== source) {
+        sensor.source = source;
+        sensor.baselineYaw = pose.yaw;
+        sensor.baselinePitch = pose.pitch;
+        sensor.sourceYawOffset = sensor.ready ? sensor.yaw : 0;
+        sensor.sourcePitchOffset = sensor.ready ? sensor.pitch : 0;
+        if (!sensor.ready) {
+          sensor.yaw = 0;
+          sensor.pitch = 0;
+        }
       }
-      sensor.targetYaw = shortestAngleDelta(absolutePose.yaw, sensor.baselineYaw);
-      sensor.targetPitch = Math.max(-60, Math.min(60, absolutePose.pitch - sensor.baselinePitch));
+
+      sensor.lastYaw = pose.yaw;
+      sensor.lastPitch = pose.pitch;
+      sensor.targetYaw = sensor.sourceYawOffset + shortestAngleDelta(pose.yaw, sensor.baselineYaw);
+      sensor.targetPitch = Math.max(-60, Math.min(60, sensor.sourcePitchOffset + pose.pitch - sensor.baselinePitch));
       sensor.ready = true;
     };
 
+    const onOrientation = (event) => updateOrientation(event);
+    const onAbsoluteOrientation = (event) => updateOrientation(event, true);
+
     window.addEventListener('deviceorientation', onOrientation, true);
-    window.addEventListener('deviceorientationabsolute', onOrientation, true);
+    window.addEventListener('deviceorientationabsolute', onAbsoluteOrientation, true);
 
     const updateAim = (now) => {
       if (now - lastPublished >= 50) {
@@ -304,7 +304,7 @@ function MissionField({ videoRef, chosenMode, onExit }) {
     return () => {
       window.cancelAnimationFrame(frameId);
       window.removeEventListener('deviceorientation', onOrientation, true);
-      window.removeEventListener('deviceorientationabsolute', onOrientation, true);
+      window.removeEventListener('deviceorientationabsolute', onAbsoluteOrientation, true);
     };
   }, []);
 
@@ -386,6 +386,7 @@ function MissionField({ videoRef, chosenMode, onExit }) {
     sensorReady: aimPose.sensorReady,
   }));
   const visibleTargets = projectedTargets.filter((target) => target.visible);
+  const reticleTarget = selectReticleTarget(visibleTargets, { aiming });
   const hiddenTargets = projectedTargets.filter((target) => !target.visible);
   const offscreenTarget = hiddenTargets.length > 0
     ? hiddenTargets.reduce((nearest, target) => target.aimDistance < nearest.aimDistance ? target : nearest)
@@ -446,10 +447,8 @@ function MissionField({ videoRef, chosenMode, onExit }) {
 
   const fireAtReticle = () => {
     if (game.phase !== 'playing') return;
-    const nearest = visibleTargets.reduce((best, target) => !best || target.aimDistance < best.aimDistance ? target : best, null);
-    const hitTolerance = aiming ? 7.5 : 11.5;
-    if (nearest && nearest.aimDistance <= hitTolerance) {
-      shootTarget(nearest);
+    if (reticleTarget) {
+      shootTarget(reticleTarget);
       return;
     }
 
@@ -470,9 +469,11 @@ function MissionField({ videoRef, chosenMode, onExit }) {
 
   const restartMission = () => {
     const sensor = sensorRef.current;
-    if (sensor.absoluteYaw !== null && sensor.absolutePitch !== null) {
-      sensor.baselineYaw = sensor.absoluteYaw;
-      sensor.baselinePitch = sensor.absolutePitch;
+    if (sensor.lastYaw !== null && sensor.lastPitch !== null) {
+      sensor.baselineYaw = sensor.lastYaw;
+      sensor.baselinePitch = sensor.lastPitch;
+      sensor.sourceYawOffset = 0;
+      sensor.sourcePitchOffset = 0;
       sensor.yaw = 0;
       sensor.pitch = 0;
       sensor.targetYaw = 0;
@@ -490,7 +491,7 @@ function MissionField({ videoRef, chosenMode, onExit }) {
   const motionLabel = aimPose.sensorReady ? 'MOTION AIM / LIVE' : 'TOUCH AIM / FALLBACK';
 
   return (
-    <section ref={fieldRef} className={`field-screen mission-field ${aiming ? 'is-aiming' : ''}`} aria-label="360 degree camera-aim drone mission">
+    <section ref={fieldRef} className={`field-screen mission-field ${aiming ? 'is-aiming' : ''} ${reticleTarget ? 'has-lock' : ''}`} aria-label="360 degree camera-aim drone mission">
       <video ref={videoRef} className="field-camera" autoPlay muted playsInline aria-label="Live local camera background for motion-aim training" />
       <div className="field-vignette" aria-hidden="true" />
       <div className="field-grid" aria-hidden="true" />
@@ -514,7 +515,7 @@ function MissionField({ videoRef, chosenMode, onExit }) {
 
       <div className="mission-targets" aria-label="Virtual drones and boss projected from motion sensors">
         {visibleTargets.map((target) => (
-          <MissionTarget key={target.id} target={target} onShoot={shootTarget} pulseId={pulseId} />
+          <MissionTarget key={target.id} target={target} onShoot={shootTarget} pulseId={pulseId} locked={reticleTarget?.id === target.id} />
         ))}
       </div>
 
@@ -532,7 +533,7 @@ function MissionField({ videoRef, chosenMode, onExit }) {
       </aside>
 
       <div className="mission-status-banner" aria-live="polite">
-        <i /> {notice || (aimPose.sensorReady ? 'TURN TO SCAN 360° / AIM THEN FIRE' : 'MOTION SENSOR WAITING / TAP A VISIBLE TARGET')}
+        <i /> {notice || (reticleTarget ? 'TARGET LOCK / FIRE NOW' : aimPose.sensorReady ? 'TURN TO SCAN / LOOK UP-DOWN / AIM' : 'MOTION SENSOR WAITING / TAP A VISIBLE TARGET')}
       </div>
 
       <WeaponView muzzleRef={muzzleRef} firing={firing} aiming={aiming} />
